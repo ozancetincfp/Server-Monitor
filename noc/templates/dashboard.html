@@ -12,6 +12,12 @@
 
   <div class="container py-4">
     <h1 class="mb-4">NOC – Server Status</h1>
+    <p class="lead">
+      {{ servers|length }} servers:
+      {% for status, number in counts.items() %}
+        <span class="badge text-bg-{{ colors[status] }}">{{ number }} {{ status }}</span>
+      {% endfor %}
+    </p>
 
     <table class="table table-bordered table-hover">
       <thead>

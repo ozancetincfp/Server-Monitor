@@ -113,6 +113,11 @@ def get_servers():
     conn.close()
     return result
 
+def count_statuses(servers):
+    counts = {"CRITICAL": 0, "WARNING": 0, "OK": 0, "OFFLINE": 0}
+    for server in servers:
+        counts[server["status"]] += 1
+    return counts
 
 @app.get("/health")
 def health():
@@ -159,8 +164,11 @@ def list_servers():
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard(request: Request):
+    servers = get_servers()
     return templates.TemplateResponse(
-        request, "dashboard.html", {"servers": get_servers()}
+        request,
+        "dashboard.html",
+        {"servers": servers, "counts": count_statuses(servers)},
     )
 
 
