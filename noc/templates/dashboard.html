@@ -31,7 +31,7 @@
       <tbody>
         {% for server in servers %}
         <tr class="table-{{ colors[server.status] }}">
-          <td>{{ server.hostname }}</td>
+          <td><a href="/servers/{{ server.hostname }}">{{ server.hostname }}</a></td>
           <td><span class="badge text-bg-{{ colors[server.status] }}">{{ server.status }}</span></td>
           <td title="{{ server.last_seen }}">{{ server.last_seen_ago }}</td>
           <td>

@@ -51,6 +51,7 @@ def disk_status(use_percent: int):
     else:
         return "OK"
 
+
 def time_ago(moment):
     seconds = int((datetime.now(UTC) - moment).total_seconds())
     if seconds < 60:
@@ -66,7 +67,9 @@ def time_ago(moment):
         return "1 day ago"
     return f"{days} days ago"
 
+
 init_db()
+
 
 def get_servers():
     conn = sqlite3.connect(DB_PATH)
@@ -113,11 +116,35 @@ def get_servers():
     conn.close()
     return result
 
+
 def count_statuses(servers):
     counts = {"CRITICAL": 0, "WARNING": 0, "OK": 0, "OFFLINE": 0}
     for server in servers:
         counts[server["status"]] += 1
     return counts
+
+
+def get_history(hostname):
+    conn = sqlite3.connect(DB_PATH)
+    rows = conn.execute(
+        "SELECT received_at, mount, use_percent FROM disk_usage WHERE hostname = ? ORDER BY received_at DESC LIMIT 100",
+        (hostname,),
+    ).fetchall()
+    conn.close()
+
+    history = []
+    for received_at, mount, use_percent in rows:
+        history.append(
+            {
+                "received_at": received_at,
+                "received_ago": time_ago(datetime.fromisoformat(received_at)),
+                "mount": mount,
+                "use_percent": use_percent,
+                "status": disk_status(use_percent),
+            }
+        )
+    return history
+
 
 @app.get("/health")
 def health():
@@ -155,8 +182,6 @@ def receive_report(report: Report, x_api_key: str = Header(default="")):
     return {"received": True, "disk_count": len(report.disks)}
 
 
-
-
 @app.get("/api/servers")
 def list_servers():
     return get_servers()
@@ -172,22 +197,21 @@ def dashboard(request: Request):
     )
 
 
+@app.get("/servers/{hostname}", response_class=HTMLResponse)
+def server_page(request: Request, hostname: str):
+    history = get_history(hostname)
+    if not history:
+        raise HTTPException(status_code=404, detail="Server not found")
+    return templates.TemplateResponse(
+        request,
+        "server.html",
+        {"hostname": hostname, "history": history},
+    )
+
+
 @app.get("/api/servers/{hostname}")
 def server_history(hostname: str):
-    conn = sqlite3.connect(DB_PATH)
-    rows = conn.execute(
-        "SELECT received_at, mount, use_percent FROM disk_usage WHERE hostname = ? ORDER BY received_at DESC LIMIT 100",
-        (hostname,),
-    ).fetchall()
-    conn.close()
-
-    if not rows:
+    history = get_history(hostname)
+    if not history:
         raise HTTPException(status_code=404, detail="Server not found")
-
-    history = []
-    for received_at, mount, use_percent in rows:
-        history.append(
-            {"received_at": received_at, "mount": mount, "use_percent": use_percent}
-        )
-
     return history
