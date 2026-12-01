@@ -8,6 +8,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 
@@ -19,6 +20,7 @@ OFFLINE_HOURS = int(os.environ.get("OFFLINE_HOURS", "2"))
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 class Disk(BaseModel):
