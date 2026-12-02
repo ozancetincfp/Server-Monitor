@@ -198,6 +198,14 @@ def dashboard(request: Request):
         {"servers": servers, "counts": count_statuses(servers)},
     )
 
+@app.get("/partials/servers", response_class=HTMLResponse)
+def servers_partial(request: Request):
+    servers = get_servers()
+    return templates.TemplateResponse(
+        request,
+        "partials/servers.html",
+        {"servers": servers, "counts": count_statuses(servers)},
+    )
 
 @app.get("/servers/{hostname}", response_class=HTMLResponse)
 def server_page(request: Request, hostname: str):

@@ -3,48 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="60">
   <title>NOC</title>
   <link href="/static/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-  {% set colors = {"CRITICAL": "danger", "WARNING": "warning", "OK": "success", "OFFLINE": "secondary"} %}
-
   <div class="container py-4">
-    <h1 class="mb-4">NOC – Server Status</h1>
-    <p class="lead">
-      {{ servers|length }} servers:
-      {% for status, number in counts.items() %}
-        <span class="badge text-bg-{{ colors[status] }}">{{ number }} {{ status }}</span>
-      {% endfor %}
-    </p>
+    <h1 class="mb-2">NOC – Server Status</h1>
+    <p class="text-muted">Updated: <span id="updated">just now</span></p>
 
-    <table class="table table-bordered table-hover">
-      <thead>
-        <tr>
-          <th>Server</th>
-          <th>Status</th>
-          <th>Last seen</th>
-          <th>Problems</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for server in servers %}
-        <tr class="table-{{ colors[server.status] }}">
-          <td><a href="/servers/{{ server.hostname }}">{{ server.hostname }}</a></td>
-          <td><span class="badge text-bg-{{ colors[server.status] }}">{{ server.status }}</span></td>
-          <td title="{{ server.last_seen }}">{{ server.last_seen_ago }}</td>
-          <td>
-            {% for disk in server.disks %}
-              {% if disk.status != "OK" %}
-                <span class="badge text-bg-{{ colors[disk.status] }}">{{ disk.mount }}: {{ disk.use_percent }}%</span>
-              {% endif %}
-            {% endfor %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div id="servers">
+      {% include "partials/servers.html" %}
+    </div>
   </div>
+
+  <script>
+    async function refreshServers() {
+      try {
+        const response = await fetch("/partials/servers");
+        if (response.ok) {
+          document.getElementById("servers").innerHTML = await response.text();
+          document.getElementById("updated").textContent = new Date().toLocaleTimeString();
+        }
+      } catch (error) {
+        document.getElementById("updated").textContent = "NOC unreachable, retrying...";
+      }
+    }
+
+    setInterval(refreshServers, 30000);
+  </script>
 </body>
 </html>

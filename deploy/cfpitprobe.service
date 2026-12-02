@@ -1,0 +1,14 @@
+[Unit]
+Description=CFP IT probe - sends disk usage reports to the NOC
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/cfpitprobe
+EnvironmentFile=/etc/cfpitprobe/cfpitprobe.env
+Restart=always
+RestartSec=10
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
