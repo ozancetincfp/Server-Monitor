@@ -16,20 +16,9 @@
     </div>
   </div>
 
+  <script src="/static/app.js"></script>
   <script>
-    async function refreshServers() {
-      try {
-        const response = await fetch("/partials/servers");
-        if (response.ok) {
-          document.getElementById("servers").innerHTML = await response.text();
-          document.getElementById("updated").textContent = new Date().toLocaleTimeString();
-        }
-      } catch (error) {
-        document.getElementById("updated").textContent = "NOC unreachable, retrying...";
-      }
-    }
-
-    setInterval(refreshServers, 30000);
+    startAutoRefresh("/partials/servers", "servers");
   </script>
 </body>
 </html>

@@ -218,6 +218,16 @@ def server_page(request: Request, hostname: str):
         {"hostname": hostname, "history": history},
     )
 
+@app.get("/partials/servers/{hostname}", response_class=HTMLResponse)
+def history_partial(request: Request, hostname: str):
+    history = get_history(hostname)
+    if not history:
+        raise HTTPException(status_code=404, detail="Server not found")
+    return templates.TemplateResponse(
+        request,
+        "partials/history.html",
+        {"history": history},
+    )
 
 @app.get("/api/servers/{hostname}")
 def server_history(hostname: str):

@@ -1,0 +1,22 @@
+{% set colors = {"CRITICAL": "danger", "WARNING": "warning", "OK": "success", "OFFLINE": "secondary"} %}
+
+<table class="table table-bordered table-hover">
+  <thead>
+    <tr>
+      <th>Time</th>
+      <th>Disk</th>
+      <th>Usage</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in history %}
+    <tr class="table-{{ colors[row.status] }}">
+      <td title="{{ row.received_at }}">{{ row.received_ago }}</td>
+      <td>{{ row.mount }}</td>
+      <td>{{ row.use_percent }}%</td>
+      <td><span class="badge text-bg-{{ colors[row.status] }}">{{ row.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
