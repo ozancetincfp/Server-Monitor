@@ -82,7 +82,7 @@ def get_servers():
     result = []
     for hostname, last_seen in servers:
         rows = conn.execute(
-            "SELECT mount, use_percent FROM disk_usage WHERE hostname = ? AND received_at = ?",
+                 "SELECT mount, use_percent FROM disk_usage WHERE hostname = ? AND received_at = ? ORDER BY use_percent DESC",
             (hostname, last_seen),
         ).fetchall()
 
