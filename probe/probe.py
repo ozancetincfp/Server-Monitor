@@ -72,7 +72,7 @@ def run_once():
 
 
 def main():
-    logging.info(f"cfpitprobe starting: reporting to {NOC_URL} every {INTERVAL_SEC} seconds")
+    logger.info(f"cfpitprobe starting: reporting to {NOC_URL} every {INTERVAL_SEC} seconds")
     while True:
         run_once()
         time.sleep(INTERVAL_SEC)

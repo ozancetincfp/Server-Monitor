@@ -1,0 +1,48 @@
+name: Build cfpitprobe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "probe/**"
+      - "deploy/**"
+      - ".github/workflows/build-probe.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: |
+          pip install -r probe/requirements.txt
+          pip install pyinstaller
+
+      - name: Show Linux df output
+        run: df -P -k
+
+      - name: Build the binary
+        working-directory: probe
+        run: pyinstaller --onefile --name cfpitprobe probe.py
+
+      - name: Check the binary
+        run: |
+          file probe/dist/cfpitprobe
+          ls -lh probe/dist/cfpitprobe
+
+      - name: Upload the binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: cfpitprobe-linux-x86_64
+          path: |
+            probe/dist/cfpitprobe
+            deploy/cfpitprobe.service
+            deploy/cfpitprobe.env.example
