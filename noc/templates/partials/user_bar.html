@@ -1,0 +1,6 @@
+{% if user %}
+<p class="text-end small text-muted mb-0">
+  Signed in as <strong>{{ user.name }}</strong> ({{ user.email }}) ·
+  <a href="/logout">Sign out</a>
+</p>
+{% endif %}

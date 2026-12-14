@@ -5,10 +5,15 @@ from datetime import UTC, datetime, timedelta
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+
+from config import SESSION_HOURS, SESSION_SECRET
+from routers.auth import router as auth_router
+from services.user_service import init_users_table
 
 load_dotenv()
 
@@ -21,7 +26,35 @@ OFFLINE_HOURS = int(os.environ.get("OFFLINE_HOURS", "2"))
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(auth_router)
 
+if not SESSION_SECRET:
+    raise RuntimeError("SESSION_SECRET is missing in noc/.env")
+
+PUBLIC_PATHS = {"/health", "/login", "/auth/callback", "/logout"}
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path in PUBLIC_PATHS or path.startswith("/static/"):
+        return await call_next(request)
+    if path == "/api/reports" and request.method == "POST":
+        return await call_next(request)
+    if request.session.get("user"):
+        return await call_next(request)
+    if path.startswith("/api/") or path.startswith("/partials/"):
+        return JSONResponse({"detail": "Not signed in"}, status_code=401)
+    return RedirectResponse("/login")
+
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    max_age=SESSION_HOURS * 3600,
+    same_site="lax",
+    https_only=False,
+)
 
 class Disk(BaseModel):
     mount: str
@@ -71,6 +104,7 @@ def time_ago(moment):
 
 
 init_db()
+init_users_table()
 
 
 def get_servers():
@@ -195,7 +229,7 @@ def dashboard(request: Request):
     return templates.TemplateResponse(
         request,
         "dashboard.html",
-        {"servers": servers, "counts": count_statuses(servers)},
+        {"servers": servers, "counts": count_statuses(servers), "user": request.session.get("user")},
     )
 
 @app.get("/partials/servers", response_class=HTMLResponse)
@@ -215,7 +249,7 @@ def server_page(request: Request, hostname: str):
     return templates.TemplateResponse(
         request,
         "server.html",
-        {"hostname": hostname, "history": history},
+        {"hostname": hostname, "history": history, "user": request.session.get("user")},
     )
 
 @app.get("/partials/servers/{hostname}", response_class=HTMLResponse)
