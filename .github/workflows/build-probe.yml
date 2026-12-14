@@ -11,23 +11,19 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    container: python:3.12-bullseye
     steps:
       - name: Get the code
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      - name: Show glibc version
+        run: ldd --version | head -n 1
 
       - name: Install packages
         run: |
           pip install -r probe/requirements.txt
           pip install pyinstaller
-
-      - name: Show Linux df output
-        run: df -P -k
 
       - name: Build the binary
         working-directory: probe
