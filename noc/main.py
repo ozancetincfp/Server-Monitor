@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from config import SESSION_HOURS, SESSION_SECRET
+from config import SESSION_HOURS, SESSION_SECRET, SESSION_HTTPS_ONLY
 from routers.auth import router as auth_router
 from services.user_service import init_users_table
 
@@ -53,8 +53,9 @@ app.add_middleware(
     secret_key=SESSION_SECRET,
     max_age=SESSION_HOURS * 3600,
     same_site="lax",
-    https_only=False,
+    https_only=SESSION_HTTPS_ONLY,
 )
+
 
 class Disk(BaseModel):
     mount: str
