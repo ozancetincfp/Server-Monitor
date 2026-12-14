@@ -1,0 +1,19 @@
+[Unit]
+Description=CNOC dashboard (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cnoc
+Group=cnoc
+WorkingDirectory=/opt/cnoc/noc
+ExecStart=/opt/cnoc/noc/.venv/bin/fastapi run main.py --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
