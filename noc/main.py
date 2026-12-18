@@ -1,27 +1,27 @@
-import os
 import secrets
 import sqlite3
 from datetime import UTC, datetime, timedelta
 
-from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from config import SESSION_HOURS, SESSION_SECRET, SESSION_HTTPS_ONLY
+from core.config import settings
 from routers.auth import router as auth_router
 from services.user_service import init_users_table
 
-load_dotenv()
 
-API_KEY = os.environ.get("API_KEY", "")
-DB_PATH = os.environ.get("DB_PATH", "noc.db")
-WARNING_PERCENT = int(os.environ.get("WARNING_PERCENT", "80"))
-CRITICAL_PERCENT = int(os.environ.get("CRITICAL_PERCENT", "90"))
-OFFLINE_HOURS = int(os.environ.get("OFFLINE_HOURS", "2"))
+API_KEY = settings.api_key.get_secret_value()
+DB_PATH = settings.db_path
+WARNING_PERCENT = settings.warning_percent
+CRITICAL_PERCENT = settings.critical_percent
+OFFLINE_HOURS = settings.offline_hours
+SESSION_SECRET = settings.session_secret.get_secret_value()
+SESSION_HOURS = settings.session_hours
+SESSION_HTTPS_ONLY = settings.session_https_only
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")

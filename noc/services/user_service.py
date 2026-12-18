@@ -1,11 +1,11 @@
 import sqlite3
 from datetime import UTC, datetime
 
-from config import DB_PATH
+from core.config import settings
 
 
 def init_users_table():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(settings.db_path)
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -24,7 +24,7 @@ def init_users_table():
 
 def record_login(email, name):
     now = datetime.now(UTC).isoformat()
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(settings.db_path)
     conn.execute(
         """
         INSERT INTO users (email, name, first_login_at, last_login_at, login_count)
@@ -41,7 +41,7 @@ def record_login(email, name):
 
 
 def get_login_count(email):
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(settings.db_path)
     row = conn.execute("SELECT login_count FROM users WHERE email = ?", (email,)).fetchone()
     conn.close()
     if row is None:

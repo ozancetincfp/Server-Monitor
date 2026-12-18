@@ -3,13 +3,13 @@ from functools import cache
 
 import msal
 
-from config import MS_CLIENT_ID, MS_CLIENT_SECRET, MS_REDIRECT_URI, MS_TENANT_ID
+from core.config import settings
 from notifier_slack import send_to_slack
 from services import user_service
 
 logger = logging.getLogger("noc.auth")
 
-AUTHORITY = f"https://login.microsoftonline.com/{MS_TENANT_ID}"
+AUTHORITY = f"https://login.microsoftonline.com/{settings.ms_tenant_id}"
 
 
 class LoginError(Exception):
@@ -19,16 +19,16 @@ class LoginError(Exception):
 @cache
 def get_msal_app():
     return msal.ConfidentialClientApplication(
-        MS_CLIENT_ID,
+        settings.ms_client_id,
         authority=AUTHORITY,
-        client_credential=MS_CLIENT_SECRET,
+        client_credential=settings.ms_client_secret.get_secret_value(),
     )
 
 
 def start_login(session):
     flow = get_msal_app().initiate_auth_code_flow(
         [],
-        redirect_uri=MS_REDIRECT_URI,
+        redirect_uri=settings.ms_redirect_uri,
         prompt="select_account",
     )
     session["auth_flow"] = flow
