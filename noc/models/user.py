@@ -15,4 +15,3 @@ class User(Base):
     first_login_at: Mapped[datetime] = mapped_column(UTCDateTime())
     last_login_at: Mapped[datetime] = mapped_column(UTCDateTime())
     login_count: Mapped[int] = mapped_column(default=0)
-    

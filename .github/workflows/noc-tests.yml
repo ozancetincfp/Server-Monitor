@@ -1,0 +1,28 @@
+name: NOC tests
+
+on:
+  push:
+    paths:
+      - "noc/**"
+      - ".github/workflows/noc-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: python:3.12-bullseye  # the same Python version as the server
+    defaults:
+      run:
+        working-directory: noc
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install packages
+        run: pip install -r requirements-dev.txt
+
+      - name: Check the code style
+        run: ruff check .
+
+      - name: Run the tests
+        run: pytest

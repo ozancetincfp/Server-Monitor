@@ -16,4 +16,3 @@ class DiskUsage(Base):
     use_percent: Mapped[int]
 
     report: Mapped["Report"] = relationship(back_populates="disks")  # noqa: F821
-    

@@ -8,9 +8,10 @@ from alembic.config import Config
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-# 1. Test settings. They are set BEFORE the app is imported, and load_dotenv()
-#    never overwrites a variable that already exists, so the real noc/.env
-#    (real database, real Slack, real Microsoft values) is never used by tests.
+# 1. Test settings. They are set BEFORE the app is imported. Environment variables
+#    always win over noc/.env, so the real database, Slack and Microsoft values
+#    in noc/.env are never used by tests.
+
 TEST_DIR = tempfile.mkdtemp(prefix="noc-tests-")
 TEST_DB_NEW = os.path.join(TEST_DIR, "test_new.db")
 
@@ -83,7 +84,8 @@ def send_report(client, hostname, disks, api_key=API_KEY):
 
 
 def disk(mount="/", use_percent=50):
-    return {"mount": mount, "size_kb": 1000, "used_kb": use_percent * 10, "avail_kb": 1000 - use_percent * 10, "use_percent": use_percent}
+    used = use_percent * 10
+    return {"mount": mount, "size_kb": 1000, "used_kb": used, "avail_kb": 1000 - used, "use_percent": use_percent}
 
 @pytest.fixture
 def db(tmp_path):

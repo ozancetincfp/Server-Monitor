@@ -15,4 +15,3 @@ class Server(Base):
     last_seen_at: Mapped[datetime] = mapped_column(UTCDateTime())
 
     reports: Mapped[list["Report"]] = relationship(back_populates="server", cascade="all, delete-orphan")  # noqa: F821
-    

@@ -1,5 +1,4 @@
 fastapi[standard]
-python-dotenv
 requests
 msal
 itsdangerous

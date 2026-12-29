@@ -1,6 +1,5 @@
 from conftest import API_KEY, FakeMsalApp, disk, send_report
 
-
 # --- Public things -----------------------------------------------------------
 
 def test_health_is_public(client):
@@ -119,4 +118,3 @@ def test_server_page_and_history(signed_in_client):
     assert "history-host" in page.text
     assert "/boot/efi" in signed_in_client.get("/partials/servers/history-host").text
     assert signed_in_client.get("/api/servers/history-host").status_code == 200
-    

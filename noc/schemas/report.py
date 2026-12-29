@@ -16,4 +16,3 @@ class ReportIn(BaseModel):
 
     hostname: str = Field(min_length=1, max_length=255)
     disks: list[DiskIn]
-    

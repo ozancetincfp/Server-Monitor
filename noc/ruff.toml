@@ -1,0 +1,6 @@
+# Ruff checks the code style. Run it from the noc folder:  ruff check .
+line-length = 120
+extend-exclude = ["migrations/versions"]  # written by Alembic, not by us
+
+[lint]
+select = ["F", "E", "W", "I"]

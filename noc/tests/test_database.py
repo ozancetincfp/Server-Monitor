@@ -107,4 +107,3 @@ def test_user_login_count_starts_at_zero(db):
     db.add(User(email="a@example.com", name="A", first_login_at=now, last_login_at=now))
     db.commit()
     assert db.scalar(select(User)).login_count == 0
-    

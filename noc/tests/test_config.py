@@ -27,4 +27,3 @@ def test_secrets_are_hidden_when_printed():
 def test_environment_wins_over_env_file():
     # conftest.py sets API_KEY in the environment; the real .env must not win.
     assert Settings().api_key.get_secret_value() == "test-api-key"
-    
