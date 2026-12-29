@@ -4,8 +4,7 @@ from functools import cache
 import msal
 
 from core.config import settings
-from notifier_slack import send_to_slack
-from services import user_service
+from services import notifier_service, user_service
 
 logger = logging.getLogger("noc.auth")
 
@@ -57,6 +56,6 @@ def finish_login(db, session, query_params):
     }
 
     saved = user_service.record_login(db, user["email"], user["name"])
-    send_to_slack(f":key: *{user['name']}* ({user['email']}) signed in to the NOC (login #{saved.login_count})")
+    notifier_service.notify_login(user["name"], user["email"], saved.login_count)
     logger.info(f"{user['email']} signed in")
     return user

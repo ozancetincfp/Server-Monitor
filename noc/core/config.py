@@ -1,5 +1,10 @@
-from pydantic import SecretStr
+from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Hour = Annotated[int, Field(ge=0, le=23)]
 
 
 class Settings(BaseSettings):
@@ -24,6 +29,8 @@ class Settings(BaseSettings):
 
     # Slack
     slack_webhook_url: SecretStr = SecretStr("")
+    slack_report_hours: list[Hour] = [8, 12, 16]
+    slack_report_timezone: str = "America/Los_Angeles"
 
     # Microsoft login
     ms_tenant_id: str = ""
@@ -36,5 +43,13 @@ class Settings(BaseSettings):
     session_hours: int = 8
     session_https_only: bool = True
 
+    @field_validator("slack_report_timezone")
+    @classmethod
+    def timezone_must_exist(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError as error:
+            raise ValueError(f"unknown time zone: {value!r}, use a name like America/Los_Angeles") from error
+        return value
 
 settings = Settings()
