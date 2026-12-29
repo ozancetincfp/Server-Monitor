@@ -1,8 +1,9 @@
 import logging
 from datetime import UTC, datetime
 
-from main import count_statuses, get_servers
+from core.database import SessionLocal
 from notifier_slack import send_to_slack
+from services.server_service import count_statuses, get_servers
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("noc.slack_report")
@@ -60,8 +61,10 @@ def build_report(servers, counts, checked_at):
 
 
 def send_report():
-    servers = get_servers()
-    counts = count_statuses(servers)
+    with SessionLocal() as db:
+        summaries = get_servers(db)
+    counts = count_statuses(summaries)
+    servers = [summary.model_dump() for summary in summaries]
     checked_at = datetime.now(UTC)
     text, attachments = build_report(servers, counts, checked_at)
     send_to_slack(text, attachments)

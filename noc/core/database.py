@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, create_engine, event
+from sqlalchemy import DateTime, create_engine, event, inspect
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
 
@@ -69,3 +69,9 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+def check_database_ready(db_engine=engine) -> None:
+    """Stop with a clear message if the database was never set up with Alembic."""
+    if not inspect(db_engine).has_table("alembic_version"):
+        raise RuntimeError("The database has no tables yet. In the noc folder, run: alembic upgrade head")

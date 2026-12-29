@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     api_key: SecretStr = SecretStr("")
 
     # Database
-    db_path: str = "noc.db"
     database_url: str = "sqlite:///cnoc.db"
 
     # Disk status limits

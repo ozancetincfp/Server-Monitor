@@ -35,7 +35,7 @@ def start_login(session):
     return flow["auth_uri"]
 
 
-def finish_login(session, query_params):
+def finish_login(db, session, query_params):
     flow = session.pop("auth_flow", None)
     if flow is None:
         raise LoginError("No sign-in was in progress.")
@@ -56,8 +56,7 @@ def finish_login(session, query_params):
         "email": claims.get("preferred_username", ""),
     }
 
-    user_service.record_login(user["email"], user["name"])
-    count = user_service.get_login_count(user["email"])
-    send_to_slack(f":key: *{user['name']}* ({user['email']}) signed in to the NOC (login #{count})")
+    saved = user_service.record_login(db, user["email"], user["name"])
+    send_to_slack(f":key: *{user['name']}* ({user['email']}) signed in to the NOC (login #{saved.login_count})")
     logger.info(f"{user['email']} signed in")
     return user

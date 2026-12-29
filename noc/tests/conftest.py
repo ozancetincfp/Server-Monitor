@@ -12,11 +12,9 @@ from sqlalchemy.orm import Session
 #    never overwrites a variable that already exists, so the real noc/.env
 #    (real database, real Slack, real Microsoft values) is never used by tests.
 TEST_DIR = tempfile.mkdtemp(prefix="noc-tests-")
-TEST_DB = os.path.join(TEST_DIR, "test.db")
 TEST_DB_NEW = os.path.join(TEST_DIR, "test_new.db")
 
 os.environ["API_KEY"] = "test-api-key"
-os.environ["DB_PATH"] = TEST_DB
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_NEW}"
 os.environ["SLACK_WEBHOOK_URL"] = ""
 os.environ["MS_TENANT_ID"] = "test-tenant"
@@ -28,6 +26,11 @@ os.environ["SESSION_HTTPS_ONLY"] = "false"
 
 # 2. Run from the noc folder, so templates/ and static/ are found.
 os.chdir(Path(__file__).resolve().parent.parent)
+
+# 3. Build the test database with the real migrations, before the app starts.
+_migrations = Config("alembic.ini")
+_migrations.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+command.upgrade(_migrations, "head")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
