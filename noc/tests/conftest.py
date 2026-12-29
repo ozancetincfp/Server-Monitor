@@ -3,6 +3,10 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 # 1. Test settings. They are set BEFORE the app is imported, and load_dotenv()
 #    never overwrites a variable that already exists, so the real noc/.env
@@ -78,3 +82,14 @@ def send_report(client, hostname, disks, api_key=API_KEY):
 def disk(mount="/", use_percent=50):
     return {"mount": mount, "size_kb": 1000, "used_kb": use_percent * 10, "avail_kb": 1000 - use_percent * 10, "use_percent": use_percent}
 
+@pytest.fixture
+def db(tmp_path):
+    """An empty database built by the real migrations, deleted after the test."""
+    url = f"sqlite:///{tmp_path / 'repo.db'}"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", url)
+    command.upgrade(config, "head")
+    engine = create_engine(url)
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
