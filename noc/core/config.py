@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     # Database
     db_path: str = "noc.db"
+    database_url: str = "sqlite:///cnoc.db"
 
     # Disk status limits
     warning_percent: int = 80

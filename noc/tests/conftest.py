@@ -9,10 +9,11 @@ import pytest
 #    (real database, real Slack, real Microsoft values) is never used by tests.
 TEST_DIR = tempfile.mkdtemp(prefix="noc-tests-")
 TEST_DB = os.path.join(TEST_DIR, "test.db")
+TEST_DB_NEW = os.path.join(TEST_DIR, "test_new.db")
 
 os.environ["API_KEY"] = "test-api-key"
 os.environ["DB_PATH"] = TEST_DB
-os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
+os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_NEW}"
 os.environ["SLACK_WEBHOOK_URL"] = ""
 os.environ["MS_TENANT_ID"] = "test-tenant"
 os.environ["MS_CLIENT_ID"] = "test-client"
