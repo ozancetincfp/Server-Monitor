@@ -1,5 +1,7 @@
 fastapi[standard]
-python-dotenv
 requests
 msal
 itsdangerous
+pydantic-settings
+sqlalchemy
+alembic

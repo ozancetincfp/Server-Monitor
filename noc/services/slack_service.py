@@ -1,12 +1,15 @@
 import logging
-import os
 
 import requests
 
+from core.config import settings
+
 logger = logging.getLogger("noc.slack")
 
-def send_to_slack(text, attachments=None):
-    url = os.environ.get("SLACK_WEBHOOK_URL", "")
+
+def send_to_slack(text: str, attachments: list[dict] | None = None) -> bool:
+    """Post one message to the Slack webhook. Returns True if Slack accepted it."""
+    url = settings.slack_webhook_url.get_secret_value()
     if not url:
         logger.info(f"SLACK_WEBHOOK_URL is not set. The message would have been:\n{text}")
         return False

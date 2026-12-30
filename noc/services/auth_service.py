@@ -3,13 +3,12 @@ from functools import cache
 
 import msal
 
-from config import MS_CLIENT_ID, MS_CLIENT_SECRET, MS_REDIRECT_URI, MS_TENANT_ID
-from notifier_slack import send_to_slack
-from services import user_service
+from core.config import settings
+from services import notifier_service, user_service
 
 logger = logging.getLogger("noc.auth")
 
-AUTHORITY = f"https://login.microsoftonline.com/{MS_TENANT_ID}"
+AUTHORITY = f"https://login.microsoftonline.com/{settings.ms_tenant_id}"
 
 
 class LoginError(Exception):
@@ -19,23 +18,23 @@ class LoginError(Exception):
 @cache
 def get_msal_app():
     return msal.ConfidentialClientApplication(
-        MS_CLIENT_ID,
+        settings.ms_client_id,
         authority=AUTHORITY,
-        client_credential=MS_CLIENT_SECRET,
+        client_credential=settings.ms_client_secret.get_secret_value(),
     )
 
 
 def start_login(session):
     flow = get_msal_app().initiate_auth_code_flow(
         [],
-        redirect_uri=MS_REDIRECT_URI,
+        redirect_uri=settings.ms_redirect_uri,
         prompt="select_account",
     )
     session["auth_flow"] = flow
     return flow["auth_uri"]
 
 
-def finish_login(session, query_params):
+def finish_login(db, session, query_params):
     flow = session.pop("auth_flow", None)
     if flow is None:
         raise LoginError("No sign-in was in progress.")
@@ -56,8 +55,7 @@ def finish_login(session, query_params):
         "email": claims.get("preferred_username", ""),
     }
 
-    user_service.record_login(user["email"], user["name"])
-    count = user_service.get_login_count(user["email"])
-    send_to_slack(f":key: *{user['name']}* ({user['email']}) signed in to the NOC (login #{count})")
+    saved = user_service.record_login(db, user["email"], user["name"])
+    notifier_service.notify_login(user["name"], user["email"], saved.login_count)
     logger.info(f"{user['email']} signed in")
     return user

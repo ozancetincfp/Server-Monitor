@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
-from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
 
+from core.database import get_db
+from core.templates import templates
 from services import auth_service
 
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
 
 
 @router.get("/login")
@@ -17,9 +18,9 @@ def login(request: Request):
 
 
 @router.get("/auth/callback")
-def auth_callback(request: Request):
+def auth_callback(request: Request, db: Session = Depends(get_db)):
     try:
-        user = auth_service.finish_login(request.session, dict(request.query_params))
+        user = auth_service.finish_login(db, request.session, dict(request.query_params))
     except auth_service.LoginError as error:
         return templates.TemplateResponse(
             request,
