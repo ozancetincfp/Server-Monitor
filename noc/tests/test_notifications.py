@@ -188,14 +188,8 @@ def run_like_cron(command, report_hours):
     return subprocess.run(command, capture_output=True, text=True, timeout=30, env=env)
 
 
-@pytest.mark.parametrize(
-    "command",
-    [
-        [sys.executable, "-m", "scripts.send_slack_report"],  # the new cron command (from R8)
-        [sys.executable, "slack_report.py"],  # the old cron command, still working until R8
-    ],
-)
-def test_cron_commands_send_during_a_report_hour(command):
+def test_cron_command_sends_during_a_report_hour():
+    command = [sys.executable, "-m", "scripts.send_slack_report"]  # the command in the server's cron
     result = run_like_cron(command, report_hours=list(range(24)))  # every hour is a report hour
     assert result.returncode == 0, result.stderr
     assert "*NOC disk report*" in result.stderr
